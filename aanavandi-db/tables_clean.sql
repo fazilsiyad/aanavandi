@@ -1,0 +1,62 @@
+CREATE TABLE IF NOT EXISTS schedules (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  bus_id INT NOT NULL,
+  stop_id INT NOT NULL,
+  scheduled_time TIME NOT NULL,
+  day_of_week VARCHAR(100) NOT NULL DEFAULT 'MON,TUE,WED,THU,FRI,SAT,SUN'
+);
+CREATE TABLE IF NOT EXISTS live_positions (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  bus_id INT NOT NULL,
+  latitude DECIMAL(10,7) NOT NULL,
+  longitude DECIMAL(10,7) NOT NULL,
+  speed_kmh DECIMAL(5,1) DEFAULT 0,
+  heading DECIMAL(5,1) DEFAULT 0,
+  delay_minutes INT DEFAULT 0,
+  next_stop_id INT,
+  eta_minutes INT,
+  recorded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS crowd_logs (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  bus_id INT NOT NULL,
+  route_id INT NOT NULL,
+  crowd_level VARCHAR(10) NOT NULL,
+  occupancy_pct INT NOT NULL DEFAULT 0,
+  logged_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  day_of_week TINYINT NOT NULL,
+  hour_of_day TINYINT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS fares (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  route_id INT NOT NULL,
+  from_stop_id INT NOT NULL,
+  to_stop_id INT NOT NULL,
+  adult_fare DECIMAL(8,2) NOT NULL,
+  child_fare DECIMAL(8,2) NOT NULL
+);
+CREATE TABLE IF NOT EXISTS users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(80) NOT NULL,
+  phone VARCHAR(15) UNIQUE,
+  home_locality VARCHAR(80),
+  co2_saved_kg DECIMAL(8,2) DEFAULT 0,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS favorites (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  bus_id INT NOT NULL,
+  notify TINYINT NOT NULL DEFAULT 1,
+  UNIQUE KEY uq_user_bus (user_id, bus_id)
+);
+CREATE TABLE IF NOT EXISTS alerts (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  route_id INT,
+  title VARCHAR(120) NOT NULL,
+  message TEXT NOT NULL,
+  severity VARCHAR(20) DEFAULT 'INFO',
+  active TINYINT NOT NULL DEFAULT 1,
+  starts_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  ends_at TIMESTAMP NULL
+);
